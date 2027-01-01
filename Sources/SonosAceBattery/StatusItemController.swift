@@ -94,7 +94,7 @@ final class StatusItemController: NSObject, BatteryMonitorDelegate, NSMenuDelega
 
         var level: Int?
         var title = ""
-        var tooltip: String
+        var summary: String
         var dimmed = false
         var header: String
         var detail: String
@@ -104,37 +104,37 @@ final class StatusItemController: NSObject, BatteryMonitorDelegate, NSMenuDelega
             dimmed = true
             header = "Bluetooth is off"
             detail = "Turn on Bluetooth to see the battery level."
-            tooltip = header
+            summary = header
         case .unauthorized:
             dimmed = true
             header = "Bluetooth access denied"
             detail = "Allow access in System Settings › Privacy & Security › Bluetooth."
-            tooltip = header
+            summary = header
         case .audioNotConnected(let name):
             dimmed = true
             header = name ?? "Sonos Ace"
             detail = "Not connected to this Mac"
-            tooltip = "\(header): not connected to this Mac"
+            summary = "\(header): not connected to this Mac"
         case .searching:
             dimmed = true
             header = "Looking for Sonos Ace…"
             detail = "Switch the headphones on and keep them nearby."
-            tooltip = header
+            summary = header
         case .connecting(let name):
             dimmed = true
             header = name
             detail = "Not connected"
-            tooltip = "\(name): not connected"
+            summary = "\(name): not connected"
         case .connected(let name, let lvl, let updated):
             header = name
             level = lvl
             if let lvl {
                 title = "\(lvl)%"
                 detail = "Battery \(lvl)%  ·  \(Self.relative(updated))"
-                tooltip = "\(name): \(lvl)% battery"
+                summary = "\(name): \(lvl)% battery"
             } else {
                 detail = "Reading battery level…"
-                tooltip = "\(name): reading battery level…"
+                summary = "\(name): reading battery level…"
             }
         }
 
@@ -142,7 +142,9 @@ final class StatusItemController: NSObject, BatteryMonitorDelegate, NSMenuDelega
         button.image?.size = BatteryIcon.size
         button.imagePosition = showPercentage && !title.isEmpty ? .imageLeading : .imageOnly
         button.appearsDisabled = dimmed
-        button.toolTip = tooltip
+        // No toolTip on purpose: it is reassigned on every render, and macOS sometimes leaves it
+        // floating over other windows. The menu shows the same text; VoiceOver gets it as a label.
+        button.setAccessibilityLabel(summary)
 
         if showPercentage, !title.isEmpty {
             let isLow = (level ?? 100) <= Self.lowBatteryThreshold
